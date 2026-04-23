@@ -48,7 +48,7 @@ git-brclean() {
 git-wtclean() {
     # 1. Move to root and identify worktrees to delete (excluding the main one)
     # The first line of 'worktree list' is always the main directory
-    cd "$(git rev-parse --show-toplevel)" || return
+    cd "$(git rev-parse --git-common-dir | xargs dirname)" || return
     local targets=$(git worktree list --porcelain | grep "^worktree" | cut -d " " -f 2 | tail -n +2)
 
     if [ -z "$targets" ]; then
@@ -70,9 +70,8 @@ git-wtclean() {
         echo "$targets" | xargs -n 1 git worktree remove --force
         
         # 5. Prune and cleanup
-        echo "Pruning worktree metadata and remote references..."
+        echo "Pruning worktree metadata..."
         git worktree prune
-        git fetch --prune
         echo "Cleanup complete."
     else
         echo "Cleanup cancelled."
