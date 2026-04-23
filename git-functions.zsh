@@ -109,6 +109,7 @@ git-wtadd() {
     if git worktree add "$target" -b "$branch"; then
         cd "$target"
         echo "Now in worktree: $(pwd)"
+        pnpm install
     else
         echo "Failed to create worktree."
         return 1
